@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Clock, MapPin, Phone, RefreshCw, Tag } from 'lucide-react';
@@ -25,7 +26,7 @@ function formatSlotRange(startIso: string, endIso: string): string {
     )} – ${fmtTime.format(new Date(endIso))}`;
 }
 
-export default function OrderDetailPage() {
+function OrderDetailContent() {
     const params = useParams<{ id: string }>();
     const searchParams = useSearchParams();
     const isNew = searchParams.get('new') === '1';
@@ -196,5 +197,20 @@ export default function OrderDetailPage() {
                 </p>
             </div>
         </main>
+    );
+}
+
+export default function OrderDetailPage() {
+    return (
+        <Suspense
+            fallback={
+                <main className="mx-auto max-w-2xl px-4 py-6">
+                    <div className="h-36 animate-pulse rounded-xl border border-stone-200 bg-white" />
+                    <div className="mt-4 h-48 animate-pulse rounded-xl border border-stone-200 bg-white" />
+                </main>
+            }
+        >
+            <OrderDetailContent />
+        </Suspense>
     );
 }

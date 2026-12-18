@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
 import {
     Clock,
     MapPin,
@@ -18,15 +17,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/stores/cart';
+import { useAuth } from '@/hooks/use-auth';
 import { BrandLogo } from './BrandLogo';
-
-type SessionResponse = {
-    user: {
-        id: number;
-        firstName: string;
-        lastName: string;
-    } | null;
-};
 
 const navItems = [
     { href: '/', label: 'Shop' },
@@ -56,17 +48,17 @@ function NavItems({
                 const linkClass =
                     variant === 'desktop'
                         ? cn(
-                              'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                              active
-                                  ? 'bg-amber-50 text-amber-800'
-                                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
-                          )
+                            'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                            active
+                                ? 'bg-amber-50 text-amber-800'
+                                : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+                        )
                         : cn(
-                              'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium',
-                              active
-                                  ? 'bg-amber-50 text-amber-800'
-                                  : 'text-stone-700 hover:bg-stone-100',
-                          );
+                            'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium',
+                            active
+                                ? 'bg-amber-50 text-amber-800'
+                                : 'text-stone-700 hover:bg-stone-100',
+                        );
                 return (
                     <Link
                         key={item.href}
@@ -103,18 +95,7 @@ export function Header() {
         s.lines.reduce((sum, line) => sum + line.quantity, 0),
     );
 
-    const { data: sessionData } = useQuery<SessionResponse>({
-        queryKey: ['auth', 'me'],
-        queryFn: async () => {
-            const res = await fetch('/api/auth/me');
-            if (!res.ok) return { user: null };
-            return res.json();
-        },
-        staleTime: 5 * 60 * 1000,
-        retry: false,
-    });
-
-    const user = sessionData?.user ?? null;
+    const { user } = useAuth();
 
     useEffect(() => {
         if (!mobileOpen) return;
@@ -219,7 +200,7 @@ export function Header() {
                         <Link
                             href="/cart"
                             aria-label={`Cart${hydrated && count > 0 ? `, ${count} items` : ''}`}
-                            className="relative inline-flex h-10 items-center gap-2 rounded-lg bg-orange-500 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F2D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                            className="relative inline-flex h-10 items-center gap-2 rounded-lg bg-orange-500 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                         >
                             <ShoppingCart className="h-4 w-4" />
                             <span className="hidden sm:inline">Cart</span>

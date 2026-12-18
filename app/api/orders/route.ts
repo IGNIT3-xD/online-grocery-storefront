@@ -34,22 +34,34 @@ function payloadHash(body: unknown): string {
 export async function GET(req: NextRequest) {
     try {
         const sessionUser = await getSessionUser();
+        const { searchParams } = new URL(req.url);
+        const guestToken =
+            searchParams.get('guestToken') ?? req.headers.get('x-guest-token');
+        const guestTokenHash = hashGuestToken(guestToken);
 
-        // 1. Logged-in user: My Orders from session only
+        // 1. Logged-in user: show their orders + matching phone/guest orders
         if (sessionUser) {
+            const orConditions: Prisma.OrderWhereInput[] = [
+                { userId: sessionUser.id },
+            ];
+            if (sessionUser.phone) {
+                orConditions.push({ phone: sessionUser.phone });
+            }
+            if (guestTokenHash) {
+                orConditions.push({ guestTokenHash });
+            }
+
             const orders = await prisma.order.findMany({
-                where: { userId: sessionUser.id },
+                where: { OR: orConditions },
                 orderBy: { createdAt: 'desc' },
                 take: 30,
             });
+
             return NextResponse.json({ orders, mode: 'user' });
         }
 
-        // 2. Guest: require guestToken
-        const { searchParams } = new URL(req.url);
-        const guestToken = searchParams.get('guestToken');
-        if (guestToken) {
-            const guestTokenHash = hashGuestToken(guestToken);
+        // 2. Guest: match by guest token
+        if (guestTokenHash) {
             const orders = await prisma.order.findMany({
                 where: { guestTokenHash },
                 orderBy: { createdAt: 'desc' },
@@ -58,11 +70,8 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ orders, mode: 'guest' });
         }
 
-        // 3. No session, no guest token → unauthorized
-        return NextResponse.json(
-            { error: 'Sign in or provide a guest token to view orders', code: 'UNAUTHORIZED' },
-            { status: 401 },
-        );
+        // 3. Neither session nor guest token → empty list
+        return NextResponse.json({ orders: [], mode: 'guest' });
     } catch (err) {
         console.error('[orders GET]', err);
         return NextResponse.json({ error: 'Failed to load orders' }, { status: 500 });
@@ -82,16 +91,24 @@ export async function POST(req: NextRequest) {
     try {
         body = (await req.json()) as CreateOrderRequest;
     } catch {
-        return NextResponse.json({ error: 'Invalid JSON body', code: ErrorCode.VALIDATION }, { status: 400 });
+        return NextResponse.json(
+            { error: 'Invalid JSON body', code: ErrorCode.VALIDATION },
+            { status: 400 },
+        );
     }
 
     const hash = payloadHash(body);
 
     try {
         // 1. Check existing idempotency key
-        const existingKey = await prisma.idempotencyKey.findUnique({ where: { key: idemKey } });
+        const existingKey = await prisma.idempotencyKey.findUnique({
+            where: { key: idemKey },
+        });
         if (existingKey) {
-            const stored = existingKey.response as { payloadHash?: string; orderId?: string };
+            const stored = existingKey.response as {
+                payloadHash?: string;
+                orderId?: string;
+            };
             if (stored.payloadHash && stored.payloadHash !== hash) {
                 throw new IdempotencyKeyReusedError();
             }
@@ -115,8 +132,16 @@ export async function POST(req: NextRequest) {
             throw new ValidationError('Area and street are required');
         }
 
+        // Resolve session user (authoritative) with body fallback
+        const sessionUser = await getSessionUser();
+        const effectiveUserId = sessionUser?.id ?? body.userId ?? null;
+
         // 3. Revalidate products & prices from catalog (R14, R15)
-        const priceDiffs: Array<{ productId: number; oldPrice: number; newPrice: number }> = [];
+        const priceDiffs: Array<{
+            productId: number;
+            oldPrice: number;
+            newPrice: number;
+        }> = [];
         const verifiedLines: CartLine[] = [];
 
         for (const line of body.lines) {
@@ -179,12 +204,18 @@ export async function POST(req: NextRequest) {
             }
             const [usedCount, usedByUser] = await Promise.all([
                 prisma.couponRedemption.count({ where: { couponCode: code } }),
-                body.userId != null
-                    ? prisma.couponRedemption.count({ where: { couponCode: code, userId: body.userId } })
+                effectiveUserId != null
+                    ? prisma.couponRedemption.count({
+                        where: { couponCode: code, userId: effectiveUserId },
+                    })
                     : Promise.resolve(0),
             ]);
 
-            const evalResult = evaluateCoupon(coupon, { subtotal, usedCount, usedByUser });
+            const evalResult = evaluateCoupon(coupon, {
+                subtotal,
+                usedCount,
+                usedByUser,
+            });
             if (!evalResult.applied) {
                 throw new CouponInvalidError(
                     evalResult.reason ?? 'Coupon cannot be applied',
@@ -196,7 +227,11 @@ export async function POST(req: NextRequest) {
             couponCode = code;
         }
 
-        const pricing = calculatePricing(verifiedLines, discount, forceFreeDelivery);
+        const pricing = calculatePricing(
+            verifiedLines,
+            discount,
+            forceFreeDelivery,
+        );
         if (!pricing.minOrderMet) {
             throw new MinOrderNotMetError(pricing.shortfall);
         }
@@ -206,7 +241,6 @@ export async function POST(req: NextRequest) {
 
         // 5. Atomic transaction: reserve slot, create order, redemption, idempotency
         const createdOrder = await prisma.$transaction(async (tx) => {
-            // Atomic conditional increment (prevents oversell)
             const updated = await tx.$queryRaw<Array<{ slot_start: Date }>>`
         UPDATE slot_capacity
         SET booked_count = booked_count + 1
@@ -221,7 +255,7 @@ export async function POST(req: NextRequest) {
 
             const order = await tx.order.create({
                 data: {
-                    userId: body.userId ?? null,
+                    userId: effectiveUserId,
                     guestTokenHash,
                     phone: body.phone.trim(),
                     address: body.address,
@@ -242,7 +276,7 @@ export async function POST(req: NextRequest) {
                     data: {
                         couponCode,
                         orderId: order.id,
-                        userId: body.userId ?? null,
+                        userId: effectiveUserId,
                     },
                 });
             }
@@ -263,22 +297,35 @@ export async function POST(req: NextRequest) {
     } catch (err) {
         console.error('[orders POST]', err);
 
-        // Handle unique constraint race on idempotencyKey (if two parallel requests hit at once)
+        // Handle unique constraint race on idempotencyKey
         if (
             typeof err === 'object' &&
             err !== null &&
             'code' in err &&
             (err as { code?: string }).code === 'P2002'
         ) {
-            const existing = await prisma.idempotencyKey.findUnique({ where: { key: idemKey } });
+            const existing = await prisma.idempotencyKey.findUnique({
+                where: { key: idemKey },
+            });
             if (existing) {
-                const stored = existing.response as { payloadHash?: string; orderId?: string };
+                const stored = existing.response as {
+                    payloadHash?: string;
+                    orderId?: string;
+                };
                 if (stored.payloadHash === hash && stored.orderId) {
-                    const order = await prisma.order.findUnique({ where: { id: stored.orderId } });
-                    return NextResponse.json({ order, idempotentReplay: true }, { status: 200 });
+                    const order = await prisma.order.findUnique({
+                        where: { id: stored.orderId },
+                    });
+                    return NextResponse.json(
+                        { order, idempotentReplay: true },
+                        { status: 200 },
+                    );
                 }
                 return NextResponse.json(
-                    { error: 'Idempotency key reused with different payload', code: ErrorCode.IDEMPOTENCY_KEY_REUSED },
+                    {
+                        error: 'Idempotency key reused with different payload',
+                        code: ErrorCode.IDEMPOTENCY_KEY_REUSED,
+                    },
                     { status: 409 },
                 );
             }

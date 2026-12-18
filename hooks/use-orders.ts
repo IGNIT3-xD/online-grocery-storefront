@@ -1,3 +1,4 @@
+// hooks/use-orders.ts
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
@@ -34,33 +35,13 @@ export interface OrderRecord {
     createdAt: string;
 }
 
-interface SessionResponse {
-    user: { id: number } | null;
-}
-
-async function fetchSession(): Promise<SessionResponse> {
-    const res = await fetch('/api/auth/me');
-    if (!res.ok) return { user: null };
-    return res.json();
-}
-
-async function fetchMyOrders(): Promise<{ orders: OrderRecord[]; mode: 'user' | 'guest' }> {
-    const session = await fetchSession();
-
-    if (session.user) {
-        const res = await fetch('/api/orders');
-        if (!res.ok) throw new Error('Failed to load orders');
-        return res.json();
-    }
-
+async function fetchMyOrders(): Promise<{
+    orders: OrderRecord[];
+    mode: 'user' | 'guest';
+}> {
     const guestToken = useCartStore.getState().guestToken;
-    if (!guestToken) {
-        return { orders: [], mode: 'guest' };
-    }
-
-    const res = await fetch(
-        `/api/orders?guestToken=${encodeURIComponent(guestToken)}`,
-    );
+    const qs = guestToken ? `?guestToken=${encodeURIComponent(guestToken)}` : '';
+    const res = await fetch(`/api/orders${qs}`);
     if (!res.ok) throw new Error('Failed to load orders');
     return res.json();
 }
