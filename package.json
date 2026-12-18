@@ -15,6 +15,7 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@serwist/turbopack": "^9.6.0",
     "@tanstack/react-query": "^5.108.8",
     "@tanstack/react-query-devtools": "^5.108.8",
     "class-variance-authority": "^0.7.1",
@@ -26,6 +27,7 @@
     "radix-ui": "^1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "serwist": "^9.6.0",
     "shadcn": "^4.24.1",
     "tw-animate-css": "^1.5.0",
     "zustand": "^5.1.0"
@@ -37,6 +39,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/serviceworker": "^0.0.211",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "prisma": "^7.10.1",

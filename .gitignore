@@ -43,3 +43,8 @@ next-env.d.ts
 /generated
 .env
 .env.local
+.vercel
+
+/public/sw.js
+/public/sw.js.map
+/public/serwist/
