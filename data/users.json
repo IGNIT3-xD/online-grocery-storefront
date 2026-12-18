@@ -1,0 +1,50 @@
+[
+    {
+        "id": 1,
+        "username": "tanvir",
+        "password": "tanvir123",
+        "firstName": "Tanvir",
+        "lastName": "Ahmed",
+        "phone": "01711223344",
+        "address": {
+            "area": "Dhanmondi",
+            "street": "House 42, Road 12"
+        }
+    },
+    {
+        "id": 2,
+        "username": "nusrat",
+        "password": "nusrat123",
+        "firstName": "Nusrat",
+        "lastName": "Jahan",
+        "phone": "01822334455",
+        "address": {
+            "area": "Gulshan 2",
+            "street": "Road 54, House 8B"
+        }
+    },
+    {
+        "id": 3,
+        "username": "sakib",
+        "password": "sakib123",
+        "firstName": "Sakib",
+        "lastName": "Hasan",
+        "phone": "01933445566",
+        "address": {
+            "area": "Uttara Sector 7",
+            "street": "House 15, Road 19"
+        }
+    },
+    {
+        "id": 4,
+        "username": "farhana",
+        "password": "farhana123",
+        "firstName": "Farhana",
+        "lastName": "Akter",
+        "phone": "01644556677",
+        "address": {
+            "area": "Mirpur DOHS",
+            "street": "Avenue 3, Road 7, House 22"
+        }
+    }
+]

@@ -1,4 +1,3 @@
-// app/api/orders/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { prisma } from '@/lib/prisma';
@@ -21,6 +20,7 @@ import {
 } from '@/lib/error';
 import type { CartLine, CreateOrderRequest } from '@/lib/types';
 import { Prisma } from '@/generated/prisma/client';
+import { getSessionUser } from '@/lib/auth/session';
 
 function hashGuestToken(token?: string | null): string | null {
     if (!token) return null;
@@ -32,45 +32,37 @@ function payloadHash(body: unknown): string {
 }
 
 export async function GET(req: NextRequest) {
-    const { searchParams } = new URL(req.url);
-    const userIdParam = searchParams.get('userId');
-    const guestToken = searchParams.get('guestToken');
-    const phone = searchParams.get('phone');
-
     try {
-        if (userIdParam) {
-            const userId = Number(userIdParam);
-            if (!Number.isInteger(userId)) {
-                return NextResponse.json({ error: 'Invalid userId' }, { status: 400 });
-            }
+        const sessionUser = await getSessionUser();
+
+        // 1. Logged-in user: My Orders from session only
+        if (sessionUser) {
             const orders = await prisma.order.findMany({
-                where: { userId },
+                where: { userId: sessionUser.id },
                 orderBy: { createdAt: 'desc' },
-                take: 20,
+                take: 30,
             });
-            return NextResponse.json({ orders });
+            return NextResponse.json({ orders, mode: 'user' });
         }
 
+        // 2. Guest: require guestToken
+        const { searchParams } = new URL(req.url);
+        const guestToken = searchParams.get('guestToken');
         if (guestToken) {
             const guestTokenHash = hashGuestToken(guestToken);
             const orders = await prisma.order.findMany({
                 where: { guestTokenHash },
                 orderBy: { createdAt: 'desc' },
-                take: 20,
+                take: 30,
             });
-            return NextResponse.json({ orders });
+            return NextResponse.json({ orders, mode: 'guest' });
         }
 
-        if (phone) {
-            const orders = await prisma.order.findMany({
-                where: { phone: phone.trim() },
-                orderBy: { createdAt: 'desc' },
-                take: 20,
-            });
-            return NextResponse.json({ orders });
-        }
-
-        return NextResponse.json({ error: 'Provide userId, guestToken, or phone' }, { status: 400 });
+        // 3. No session, no guest token → unauthorized
+        return NextResponse.json(
+            { error: 'Sign in or provide a guest token to view orders', code: 'UNAUTHORIZED' },
+            { status: 401 },
+        );
     } catch (err) {
         console.error('[orders GET]', err);
         return NextResponse.json({ error: 'Failed to load orders' }, { status: 500 });
