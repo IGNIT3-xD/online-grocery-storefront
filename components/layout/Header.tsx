@@ -182,9 +182,9 @@ export function Header() {
                         <Link
                             href="/cart"
                             aria-label={`Cart${hydrated && count > 0 ? `, ${count} items` : ''}`}
-                            className="relative inline-flex h-10 items-center gap-2 rounded-lg bg-[#153C2B] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F2D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                            className="relative inline-flex h-10 items-center gap-2 rounded-lg bg-orange-500 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0F2D20] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                         >
-                            <ShoppingCart className="h-4 w-4 text-amber-400" />
+                            <ShoppingCart className="h-4 w-4" />
                             <span className="hidden sm:inline">Cart</span>
                             {hydrated && count > 0 && (
                                 <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[11px] font-bold leading-none text-stone-950 ring-2 ring-white">
