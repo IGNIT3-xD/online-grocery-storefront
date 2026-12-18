@@ -1,0 +1,34 @@
+[
+    {
+        "slug": "fruits-vegetables",
+        "name": "Fruits & Vegetables"
+    },
+    {
+        "slug": "dairy-bakery",
+        "name": "Dairy & Bakery"
+    },
+    {
+        "slug": "meat-seafood",
+        "name": "Meat & Seafood"
+    },
+    {
+        "slug": "rice-attar-oil",
+        "name": "Rice, Atta & Oil"
+    },
+    {
+        "slug": "spices-condiments",
+        "name": "Spices & Condiments"
+    },
+    {
+        "slug": "snacks-beverages",
+        "name": "Snacks & Beverages"
+    },
+    {
+        "slug": "breakfast-eggs",
+        "name": "Breakfast & Eggs"
+    },
+    {
+        "slug": "household-cleaning",
+        "name": "Household & Cleaning"
+    }
+]

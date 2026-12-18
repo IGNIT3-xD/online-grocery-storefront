@@ -1,0 +1,130 @@
+[
+    {
+        "id": 1,
+        "title": "Fresh Bananas (1 kg)",
+        "price": 0.95,
+        "category": "fruits-vegetables",
+        "thumbnail": "/images/banana.jpg",
+        "stock": 40
+    },
+    {
+        "id": 2,
+        "title": "Red Apples (1 kg)",
+        "price": 3.60,
+        "category": "fruits-vegetables",
+        "thumbnail": "/images/apple.jpg",
+        "stock": 25
+    },
+    {
+        "id": 3,
+        "title": "Potatoes (2 kg)",
+        "price": 1.20,
+        "category": "fruits-vegetables",
+        "thumbnail": "/images/potato.jpg",
+        "stock": 60
+    },
+    {
+        "id": 4,
+        "title": "Onions (2 kg)",
+        "price": 1.50,
+        "category": "fruits-vegetables",
+        "thumbnail": "/images/onion.jpg",
+        "stock": 60
+    },
+    {
+        "id": 5,
+        "title": "Fresh Milk 1L",
+        "price": 0.90,
+        "category": "dairy-bakery",
+        "thumbnail": "/images/milk.jpg",
+        "stock": 50
+    },
+    {
+        "id": 6,
+        "title": "Farm Eggs (12 pcs)",
+        "price": 1.40,
+        "category": "breakfast-eggs",
+        "thumbnail": "/images/eggs.jpg",
+        "stock": 45
+    },
+    {
+        "id": 7,
+        "title": "Miniket Rice (5 kg)",
+        "price": 7.60,
+        "category": "rice-attar-oil",
+        "thumbnail": "/images/rice.jpg",
+        "stock": 30
+    },
+    {
+        "id": 8,
+        "title": "Soybean Oil (2L)",
+        "price": 3.40,
+        "category": "rice-attar-oil",
+        "thumbnail": "/images/oil.jpg",
+        "stock": 35
+    },
+    {
+        "id": 9,
+        "title": "Red Lentil / Masoor Dal (1 kg)",
+        "price": 1.80,
+        "category": "rice-attar-oil",
+        "thumbnail": "/images/dal.jpg",
+        "stock": 40
+    },
+    {
+        "id": 10,
+        "title": "Chicken Breast (1 kg)",
+        "price": 4.20,
+        "category": "meat-seafood",
+        "thumbnail": "/images/chicken.jpg",
+        "stock": 20
+    },
+    {
+        "id": 11,
+        "title": "Rui Fish (1 kg)",
+        "price": 3.80,
+        "category": "meat-seafood",
+        "thumbnail": "/images/fish.jpg",
+        "stock": 15
+    },
+    {
+        "id": 12,
+        "title": "Turmeric Powder (200g)",
+        "price": 0.65,
+        "category": "spices-condiments",
+        "thumbnail": "/images/turmeric.jpg",
+        "stock": 60
+    },
+    {
+        "id": 13,
+        "title": "Chili Powder (200g)",
+        "price": 0.75,
+        "category": "spices-condiments",
+        "thumbnail": "/images/chili.jpg",
+        "stock": 60
+    },
+    {
+        "id": 14,
+        "title": "Tea Leaves (400g)",
+        "price": 2.10,
+        "category": "snacks-beverages",
+        "thumbnail": "/images/tea.jpg",
+        "stock": 40
+    },
+    {
+        "id": 15,
+        "title": "Biscuits Family Pack",
+        "price": 1.15,
+        "category": "snacks-beverages",
+        "thumbnail": "/images/biscuits.jpg",
+        "stock": 50
+    },
+    {
+        "id": 16,
+        "title": "Dishwashing Liquid (500ml)",
+        "price": 1.60,
+        "category": "household-cleaning",
+        "thumbnail": "/images/dishwash.jpg",
+        "stock": 35
+    }
+]

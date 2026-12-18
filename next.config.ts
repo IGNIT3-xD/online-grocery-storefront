@@ -2,6 +2,15 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  serverExternalPackages: [
+    "@prisma/adapter-pg",
+    "@prisma/client",
+    "pg",
+    "pg-native",
+    "pg-cloudflare",
+    "pg-pool",
+    "pg-protocol",
+  ],
   experimental: {
     agentFeedback: true,
   },
