@@ -1,0 +1,23 @@
+enum CouponType {
+    FIXED         @map("fixed")
+    PERCENT       @map("percent")
+    FREE_DELIVERY @map("free_delivery")
+
+    @@map("coupon_type")
+}
+
+enum OrderStatus {
+    PLACED           @map("placed")
+    CONFIRMED        @map("confirmed")
+    OUT_FOR_DELIVERY @map("out_for_delivery")
+    DELIVERED        @map("delivered")
+    CANCELLED        @map("cancelled")
+
+    @@map("order_status")
+}
+
+enum IdempotencyScope {
+    ORDER_CREATE @map("order_create")
+
+    @@map("idempotency_scope")
+}

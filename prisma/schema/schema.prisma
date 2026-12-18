@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// DB Models
+model Order {
+  id             String      @id @default(cuid())
+  userId         Int?        @map("user_id")
+  guestTokenHash String?     @map("guest_token_hash")
+  phone          String
+  address        Json
+  slotStart      DateTime    @map("slot_start")
+  slotEnd        DateTime    @map("slot_end")
+  items          Json
+  subtotal       Int
+  discount       Int
+  deliveryFee    Int         @map("delivery_fee")
+  total          Int
+  couponCode     String?     @map("coupon_code")
+  status         OrderStatus @default(PLACED)
+  idempotencyKey String      @unique @map("idempotency_key")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  couponRedemption CouponRedemption?
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([phone])
+  @@index([status])
+  @@map("orders")
+}
+
+model Coupon {
+  code         String     @id
+  type         CouponType
+  value        Int // FIXED: taka; PERCENT: 0-100; FREE_DELIVERY: 0
+  minSubtotal  Int        @default(0) @map("min_subtotal")
+  maxDiscount  Int?       @map("max_discount")
+  startsAt     DateTime   @default(now()) @map("starts_at")
+  endsAt       DateTime   @map("ends_at")
+  usageLimit   Int?       @map("usage_limit")
+  perUserLimit Int?       @map("per_user_limit")
+  active       Boolean    @default(true)
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  redemptions CouponRedemption[]
+
+  @@map("coupons")
+}
+
+model CouponRedemption {
+  id         String   @id @default(cuid())
+  couponCode String   @map("coupon_code")
+  orderId    String   @unique @map("order_id")
+  userId     Int?     @map("user_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  coupon Coupon @relation(fields: [couponCode], references: [code])
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([couponCode])
+  @@index([userId])
+  @@map("coupon_redemptions")
+}
+
+model SlotCapacity {
+  slotStart   DateTime @id @map("slot_start")
+  slotEnd     DateTime @map("slot_end")
+  capacity    Int      @default(20)
+  bookedCount Int      @default(0) @map("booked_count")
+
+  @@map("slot_capacity")
+}
+
+model IdempotencyKey {
+  key       String           @id
+  scope     IdempotencyScope
+  response  Json
+  createdAt DateTime         @default(now()) @map("created_at")
+  expiresAt DateTime         @map("expires_at")
+
+  @@map("idempotency_keys")
+}
