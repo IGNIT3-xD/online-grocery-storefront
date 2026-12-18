@@ -69,3 +69,24 @@ export class IdempotencyKeyReusedError extends AppError {
         super(ErrorCode.IDEMPOTENCY_KEY_REUSED, 'Idempotency key reused with a different payload', 409);
     }
 }
+
+export class ValidationError extends AppError {
+    constructor(message: string, details?: Record<string, unknown>) {
+        super(ErrorCode.VALIDATION, message, 400, details);
+    }
+}
+
+export class NotFoundError extends AppError {
+    constructor(message = 'Not found') {
+        super(ErrorCode.NOT_FOUND, message, 404);
+    }
+}
+
+export class OutOfStockError extends AppError {
+    constructor(productId: number, available: number) {
+        super(ErrorCode.OUT_OF_STOCK, `Product ${productId} only has ${available} in stock`, 409, {
+            productId,
+            available,
+        });
+    }
+}

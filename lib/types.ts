@@ -48,3 +48,22 @@ export interface SlotDto {
     remaining: number;
     full: boolean;
 }
+
+export interface CouponValidateRequest {
+    code: string;
+    lines: CartLine[];
+}
+
+export interface CreateOrderRequest {
+    phone: string;
+    address: {
+        area: string;
+        street: string;
+        note?: string;
+    };
+    slotStart: string;
+    couponCode?: string | null;
+    lines: CartLine[];
+    userId?: number | null;
+    guestToken?: string | null;
+}
