@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -33,9 +33,71 @@ const navItems = [
     { href: '/orders', label: 'My Orders' },
 ];
 
+type NavVariant = 'desktop' | 'mobile';
+
+function isActivePath(pathname: string | null, href: string): boolean {
+    if (!pathname) return false;
+    return pathname === href || (href !== '/' && pathname.startsWith(href));
+}
+
+function NavItems({
+    variant,
+    activePath,
+    onNavigate,
+}: {
+    variant: NavVariant;
+    activePath: string | null;
+    onNavigate?: () => void;
+}) {
+    return (
+        <>
+            {navItems.map((item) => {
+                const active = isActivePath(activePath, item.href);
+                const linkClass =
+                    variant === 'desktop'
+                        ? cn(
+                              'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                              active
+                                  ? 'bg-amber-50 text-amber-800'
+                                  : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+                          )
+                        : cn(
+                              'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium',
+                              active
+                                  ? 'bg-amber-50 text-amber-800'
+                                  : 'text-stone-700 hover:bg-stone-100',
+                          );
+                return (
+                    <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onNavigate}
+                        className={linkClass}
+                        aria-current={active ? 'page' : undefined}
+                    >
+                        {item.href === '/' && <Store className="h-4 w-4 text-amber-600" />}
+                        {item.href === '/orders' && <Package className="h-4 w-4 text-amber-600" />}
+                        {item.label}
+                    </Link>
+                );
+            })}
+        </>
+    );
+}
+
+function ActiveNavItems({
+    variant,
+    onNavigate,
+}: {
+    variant: NavVariant;
+    onNavigate?: () => void;
+}) {
+    const pathname = usePathname();
+    return <NavItems variant={variant} activePath={pathname} onNavigate={onNavigate} />;
+}
+
 export function Header() {
     const [mobileOpen, setMobileOpen] = useState(false);
-    const pathname = usePathname();
     const hydrated = useCartStore((s) => s.hydrated);
     const count = useCartStore((s) =>
         s.lines.reduce((sum, line) => sum + line.quantity, 0),
@@ -55,10 +117,6 @@ export function Header() {
     const user = sessionData?.user ?? null;
 
     useEffect(() => {
-        setMobileOpen(false);
-    }, [pathname]);
-
-    useEffect(() => {
         if (!mobileOpen) return;
         const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') setMobileOpen(false);
@@ -66,9 +124,6 @@ export function Header() {
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [mobileOpen]);
-
-    const isActive = (href: string) =>
-        pathname === href || (href !== '/' && (pathname?.startsWith(href) ?? false));
 
     return (
         <header className="sticky top-0 z-40">
@@ -110,6 +165,7 @@ export function Header() {
                     {/* Brand */}
                     <Link
                         href="/"
+                        onClick={() => setMobileOpen(false)}
                         className="flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                         aria-label="DhakaGrocery home"
                     >
@@ -143,28 +199,9 @@ export function Header() {
 
                     {/* Desktop nav */}
                     <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-                        {navItems.map((item) => {
-                            const active = isActive(item.href);
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    className={cn(
-                                        'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                                        active
-                                            ? 'bg-amber-50 text-amber-800'
-                                            : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
-                                    )}
-                                    aria-current={active ? 'page' : undefined}
-                                >
-                                    {item.href === '/' && <Store className="h-4 w-4 text-amber-600" />}
-                                    {item.href === '/orders' && (
-                                        <Package className="h-4 w-4 text-amber-600" />
-                                    )}
-                                    {item.label}
-                                </Link>
-                            );
-                        })}
+                        <Suspense fallback={<NavItems variant="desktop" activePath={null} />}>
+                            <ActiveNavItems variant="desktop" />
+                        </Suspense>
                     </nav>
 
                     {/* Right actions */}
@@ -213,28 +250,20 @@ export function Header() {
                         </form>
 
                         <nav className="flex flex-col gap-0.5" aria-label="Mobile">
-                            {navItems.map((item) => {
-                                const active = isActive(item.href);
-                                return (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={() => setMobileOpen(false)}
-                                        className={cn(
-                                            'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium',
-                                            active
-                                                ? 'bg-amber-50 text-amber-800'
-                                                : 'text-stone-700 hover:bg-stone-100',
-                                        )}
-                                    >
-                                        {item.href === '/' && <Store className="h-4 w-4 text-amber-600" />}
-                                        {item.href === '/orders' && (
-                                            <Package className="h-4 w-4 text-amber-600" />
-                                        )}
-                                        {item.label}
-                                    </Link>
-                                );
-                            })}
+                            <Suspense
+                                fallback={
+                                    <NavItems
+                                        variant="mobile"
+                                        activePath={null}
+                                        onNavigate={() => setMobileOpen(false)}
+                                    />
+                                }
+                            >
+                                <ActiveNavItems
+                                    variant="mobile"
+                                    onNavigate={() => setMobileOpen(false)}
+                                />
+                            </Suspense>
 
                             <Link
                                 href={user ? '/orders' : '/login'}

@@ -1,7 +1,7 @@
 // app/products/[id]/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
@@ -21,7 +21,7 @@ import { QuantityStepper } from '@/components/product/QuantityStepper';
 import { AddToCartBar } from '@/components/product/AddToCartBar';
 import { ProductDetailSkeleton } from '@/components/product/ProductDetailSkeleton';
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
     const params = useParams<{ id: string }>();
     const router = useRouter();
     const productId = Number(params.id);
@@ -183,5 +183,19 @@ export default function ProductDetailPage() {
                 onAdd={handleAdd}
             />
         </>
+    );
+}
+
+export default function ProductDetailPage() {
+    return (
+        <Suspense
+            fallback={
+                <main className="mx-auto max-w-4xl px-4 pb-32 pt-4">
+                    <ProductDetailSkeleton />
+                </main>
+            }
+        >
+            <ProductDetailContent />
+        </Suspense>
     );
 }
